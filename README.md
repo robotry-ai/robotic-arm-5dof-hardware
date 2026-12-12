@@ -31,7 +31,15 @@ Joint convention: J1 base yaw, J2 shoulder pitch, J3 elbow pitch, J4 wrist pitch
 - [Wiring and system architecture](docs/wiring-and-system-architecture.md)
 - [India BOM and budget](docs/india-bom.md)
 - [Validation and safety](docs/validation-and-safety.md)
+- [Large 5-DOF arm references](references/5dof-arm-references.md)
+- [Hardware component references](references/hardware-references.md)
 - [Sources and datasheets](references/sources.md)
+
+## Reference-arm scope
+
+The main research comparison includes substantial 5-DOF reference arms: Lynxmotion SES-P 550/900, HEBI R-Series and T-Series, igus ReBeL 5-DOF, and UFACTORY xArm 5.
+
+Compact desktop/STEM arms such as DFRobot, Adeept, Hiwonder, Bench Robotics, generic Arduino/ESP32 hobby-servo builds and LeRobot SO-100/SO-101 are excluded from the main arm comparison. They are not equivalent to industrial or substantial research arms. The LeRobot SO-100/SO-101 name may appear only as an excluded compact example; any actuator in a LeRobot build must be evaluated as a separate component.
 
 ## Preliminary direction
 - Smart serial servos are the simplest path to integrated telemetry; verify exact model, protocol, torque-speed curve and peak current.
