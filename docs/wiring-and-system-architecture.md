@@ -30,3 +30,5 @@ This is a conceptual design, not a pin-by-pin wiring diagram. Pin assignments de
 
 ## Motion recording
 Record timestamped joint targets and measured angles where available. Replay with interpolation and speed/acceleration limits. Test at low speed with no payload first.
+
+Keep the ESP32 as the main controller. Larger reference-arm architectures may use integrated actuator electronics, but that is not a requirement for this 250–500 g, 300–400 mm prototype. See [hardware references](../references/hardware-references.md) and [larger 5-DOF arm references](../references/5dof-arm-references.md).

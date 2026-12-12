@@ -26,3 +26,5 @@ Check supply range, peak current, torque-speed curve, position range/resolution,
 
 ## Selection rule
 Use the full load model in [torque and power sizing](torque-and-power-sizing.md). Do not choose shoulder or elbow actuators by stall torque alone.
+
+For direct component links, datasheets and verification cautions, use [hardware component references](../references/hardware-references.md).
