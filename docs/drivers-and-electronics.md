@@ -26,3 +26,5 @@ Verify continuous phase current, peak current, thermal design, supply range, mic
 
 ## Power
 Use a logic rail for ESP32/sensors and a separately sized actuator rail. Share signal ground where required by the interface. Size the supply using simultaneous peak demand and measured current, not idle current. Include branch protection and suitable wire gauge.
+
+For exact datasheets and component links, use [hardware component references](../references/hardware-references.md).

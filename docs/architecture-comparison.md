@@ -24,3 +24,5 @@ Smart servos are the most straightforward route to integrated telemetry. NEMA 17
 | Availability/support | 10% | TBD | TBD | TBD |
 
 Score only after checking datasheets and bench measurements.
+
+For substantial arm concepts and official manufacturer links, see [larger 5-DOF arm references](../references/5dof-arm-references.md). Compact hobby/STEM arms are excluded from the main reference comparison.
