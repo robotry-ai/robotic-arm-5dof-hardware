@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5-DOF Robotic Arm | Hardware & Reference Dashboard</title>
+<style>
+:root{
+ --bg:#0b1020;--panel:#131b2e;--panel2:#18233a;--line:#2a3854;
+ --text:#eef3ff;--muted:#a8b5cc;--accent:#73b7ff;--green:#75d6ae;
+ --amber:#ffd27a;--red:#ff9292;--shadow:0 14px 35px rgba(0,0,0,.22)
+}
+*{box-sizing:border-box} body{margin:0;background:linear-gradient(145deg,#0b1020,#101a2e 55%,#0b1020);color:var(--text);font:15px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:28px 20px 60px}
+header{padding:28px 0 20px;border-bottom:1px solid var(--line)}
+.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.08;margin:10px 0}
+h2{font-size:23px;margin:0 0 12px}h3{font-size:17px;margin:0 0 8px}
+p{margin:8px 0;color:var(--muted)}a{color:#91c9ff;text-decoration:none}a:hover{text-decoration:underline}
+.hero-grid,.grid2,.grid3{display:grid;gap:14px;margin-top:18px}
+.hero-grid{grid-template-columns:repeat(3,1fr)}.grid2{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:repeat(3,1fr)}
+.card{background:rgba(19,27,46,.94);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.metric{font-size:25px;font-weight:800;color:var(--text);display:block}.metric-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+section{margin-top:30px}.section-note{margin-top:-4px;margin-bottom:14px}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.04em;margin:2px 5px 2px 0;background:#213553;color:#a9d4ff}
+.pill.good{background:#16382f;color:#91ebc3}.pill.warn{background:#45351a;color:#ffdc91}.pill.bad{background:#45252d;color:#ffaaaa}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:#b9cce8;font-size:11px;text-transform:uppercase;letter-spacing:.07em;background:#17233a}
+tr:last-child td{border-bottom:0}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+ul{padding-left:20px;color:var(--muted);margin:8px 0}li{margin:5px 0}
+.callout{border-left:3px solid var(--amber);background:#292719;padding:12px 14px;border-radius:8px;color:#f6e5bd;margin:12px 0}
+.callout.blue{border-color:var(--accent);background:#15263d;color:#d7eaff}
+.callout.green{border-color:var(--green);background:#142b27;color:#d1f5e5}
+.ref{display:flex;flex-direction:column;gap:6px}
+.ref a{overflow-wrap:anywhere}
+.small{font-size:12px;color:var(--muted)}
+.tagrow{margin:8px 0}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:18px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.hero-grid,.grid2,.grid3{grid-template-columns:1fr}.wrap{padding:18px 13px 40px}th,td{min-width:130px}}
+@media print{body{background:#fff;color:#111}.card{box-shadow:none;break-inside:avoid;background:#fff;color:#111;border-color:#bbb}p,li,.small{color:#333}a{color:#0645ad}.pill{border:1px solid #999;background:#eee;color:#111}.callout,.callout.blue,.callout.green{background:#f4f4f4;color:#111}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="eyebrow">Hardware research • Decision support • Version 2</div>
+ <h1>5-DOF Robotic Arm</h1>
+ <p>Actuator comparison, encoder and driver combinations, reference platforms, ROS workflow, and engineering risks.</p>
+ <div class="tagrow"><span class="pill">ESP32 preferred for low-level control</span><span class="pill">5 joints</span><span class="pill warn">Design values not frozen</span></div>
+</header>
+
+<div class="hero-grid">
+ <div class="card"><span class="metric">3</span><span class="metric-label">Actuator paths under review</span><p>Stepper + encoder, smart serial servo, and hobby servo as a low-cost benchmark.</p></div>
+ <div class="card"><span class="metric">5 DOF</span><span class="metric-label">Provisional joint layout</span><p>Base yaw, shoulder, elbow, wrist pitch, wrist roll. Gripper may be an additional actuator.</p></div>
+ <div class="card"><span class="metric">TBD</span><span class="metric-label">Final payload and joint torque</span><p>Must be calculated from CAD geometry, link masses, payload and acceleration.</p></div>
+</div>
+<p class="tagrow">
+ <a href="README.md">Project README</a> ·
+ <a href="docs/torque-and-power-sizing.md">Torque sizing</a> ·
+ <a href="docs/architecture-comparison.md">Architecture comparison</a> ·
+ <a href="docs/actuators-and-encoders.md">Actuators and encoders</a>
+</p>
+
+<section>
+<h2>1. Reference projects reviewed</h2>
+<p class="section-note">These references are useful for different layers of the project. None of the reviewed repository READMEs provides verified joint torque and payload data for our proposed arm.</p>
+<div class="grid3">
+ <article class="card ref">
+  <h3>5DOFArmZup — ROS 2 description</h3>
+  <span class="pill good">High relevance: URDF / ROS 2</span>
+  <p>Fusion 360-designed 5-DOF arm; URDF exported using Fusion2URDF. README documents ROS 2 Humble, Xacro, RViz, joint_state_publisher and launch files.</p>
+  <p><b>Useful for our project</b></p>
+  <ul><li>CAD-to-URDF workflow and package structure.</li><li>Joint naming, robot description and RViz visualization.</li><li>Starting point for building our own 5-DOF description.</li></ul>
+  <div class="callout">Limitation: its README says Gazebo launch was not fully configured. No verified actuator torque, payload, motor model or physical validation is specified there.</div>
+  <a href="https://github.com/odobot/fivedofarmzup_description" target="_blank" rel="noopener">Open GitHub repository ↗</a>
+  <span class="small">License shown by repository: MIT. Check files and license before reusing assets.</span>
+ </article>
+ <article class="card ref">
+  <h3>Robot Arm Control in ROS</h3>
+  <span class="pill good">High relevance: control workflow</span>
+  <p>Demonstrates a 5-DOF arm workflow using RViz, Gazebo, MoveIt, joint-state publishing and Arduino communication.</p>
+  <p><b>Useful for our project</b></p>
+  <ul><li>Joint slider and visualization concepts.</li><li>Motion planning and simulation workflow with MoveIt.</li><li>Concept of connecting a low-level microcontroller to ROS.</li></ul>
+  <div class="callout">Limitation: the README is based on ROS Melodic, Ubuntu 18.04, Catkin and rosserial. It is ROS 1-era material; do not copy its installation commands into a ROS 2 system.</div>
+  <a href="https://github.com/mo7ammed-saleh/Robot_Arm_Control_in_ROS" target="_blank" rel="noopener">Open GitHub repository ↗</a>
+  <span class="small">Treat as a learning reference, not a current ROS 2 implementation.</span>
+ </article>
+ <article class="card ref">
+  <h3>IEEE Xplore paper — document 11722461</h3>
+  <span class="pill warn">Relevance not verified</span>
+  <p>The supplied IEEE Xplore URL could not be retrieved with readable title or abstract metadata during this review.</p>
+  <p><b>What to do next</b></p>
+  <ul><li>Open the paper through your institution or IEEE account.</li><li>Check title, abstract, authors, publication year and DOI.</li><li>Only add its methods or specifications after confirming the paper is about a relevant robotic arm topic.</li></ul>
+  <div class="callout">Do not cite this paper as evidence for a motor, torque, payload or control method until its identity and content are verified.</div>
+  <a href="https://ieeexplore.ieee.org/document/11722461" target="_blank" rel="noopener">Open IEEE Xplore record ↗</a>
+ </article>
+</div>
+</section>
+
+<section>
+<h2>2. Actuator architecture comparison</h2>
+<p class="section-note">Values below are architecture-level guidance, not final selected part specifications. Exact torque depends on the selected motor variant, voltage, speed, gearbox and thermal limits.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Option</th><th>Feedback pairing</th><th>Drive electronics</th><th>Advantages</th><th>Risks / limitations</th><th>Project fit</th></tr></thead>
+<tbody>
+<tr><td><b>NEMA 17 stepper</b></td><td>AS5600 / AS5048A / AS5047P magnetic encoder. Prefer encoder at joint output if gearbox backlash matters.</td><td>TMC2209 or suitable external stepper driver; TMC5160 for higher-current designs within its limits.</td><td>Accessible ecosystem; precise commanded steps; many gearbox and mounting options.</td><td>Frame size does not define torque. Holding torque is not running torque. Open-loop missed steps unless feedback is used; heat and current can be high.</td><td><span class="pill warn">Conditional</span> Evaluate for base/shoulder only after torque-speed analysis.</td></tr>
+<tr><td><b>Feetech STS3215-class smart servo</b></td><td>Integrated position feedback and serial-bus telemetry; verify exact model/revision.</td><td>Compatible serial bus interface / controller; ESP32 can act as host with suitable level/interface design.</td><td>Compact integrated actuator, position feedback, daisy-chain style bus architecture on supported variants.</td><td>Verify actual continuous torque, speed under load, voltage, peak current, thermal limits, protocol and mechanical output. Stall torque is not continuous torque.</td><td><span class="pill good">Strong candidate</span> Especially for compact joints if load and duty cycle fit.</td></tr>
+<tr><td><b>MG996R-class hobby servo</b></td><td>External magnetic encoder required for actual joint-output feedback; servo's internal feedback is not normally exposed as telemetry.</td><td>PWM from ESP32 or PCA9685; separate regulated servo supply.</td><td>Low cost, easy to test, simple PWM interface.</td><td>High variation between genuine and clone units; stall torque often misused; backlash, heating and limited continuous-duty performance.</td><td><span class="pill bad">Not preferred</span> Keep only as a low-cost benchmark; exclude from primary heavy-joint design.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout blue"><b>Important encoder point:</b> A motor-shaft encoder cannot measure gearbox backlash or compliance after the gearbox. For accurate joint position, place the encoder at the joint output where practical.</div>
+</section>
+
+<section>
+<h2>3A. Encoder and driver comparison</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Part</th><th>Role</th><th>Interface</th><th>Status / verification</th></tr></thead>
+<tbody>
+<tr><td><b>AS5600</b></td><td>Magnetic motor or joint angle feedback</td><td>I2C, analog or PWM</td><td><span class="pill warn">12-bit; exact magnet, gap and mounting TBD</span></td></tr>
+<tr><td><b>AS5048A</b></td><td>Magnetic motor or joint angle feedback</td><td>SPI/PWM/ABI by configuration</td><td><span class="pill warn">14-bit; configuration TBD</span></td></tr>
+<tr><td><b>AS5047P</b></td><td>Magnetic motor or joint angle feedback</td><td>SPI/ABI/PWM by exact variant</td><td><span class="pill warn">Exact package and interface TBD</span></td></tr>
+<tr><td><b>TMC2209</b></td><td>NEMA 17 STEP/DIR or UART driver</td><td>UART/STEP/DIR</td><td><span class="pill warn">Board current and cooling TBD</span></td></tr>
+<tr><td><b>TMC5160</b></td><td>Higher-current external-MOSFET stepper system candidate</td><td>SPI/STEP/DIR</td><td><span class="pill warn">Complete module stage and cooling TBD</span></td></tr>
+<tr><td><b>PCA9685</b></td><td>16-channel PWM signal generator</td><td>I2C PWM</td><td><span class="pill bad">Not motor power or position feedback</span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>3. Product and component reference links</h2>
+<div class="grid2">
+ <div class="card ref"><h3>Smart servo</h3><p><b>Feetech</b> manufacturer site and product catalogue. Confirm the exact STS3215 suffix and voltage before using any torque or speed figure.</p><a href="https://www.feetechrc.com/" target="_blank" rel="noopener">Feetech official website ↗</a><span class="small">Exact model datasheet must be attached to the selected BOM line.</span></div>
+ <div class="card ref"><h3>Stepper motors</h3><p><b>NEMA 17</b> is a frame-size class, not a torque specification. Compare individual motor datasheets and torque-speed curves.</p><a href="https://www.pololu.com/category/120/stepper-motors" target="_blank" rel="noopener">Pololu stepper motor catalogue ↗</a></div>
+ <div class="card ref"><h3>Stepper drivers</h3><p>Check current rating, supply voltage, cooling, microstepping and compatibility with the chosen motor.</p><a href="https://www.analog.com/en/products/TMC2209.html" target="_blank" rel="noopener">TMC2209 ↗</a><br><a href="https://www.analog.com/en/products/TMC5160.html" target="_blank" rel="noopener">TMC5160 ↗</a></div>
+ <div class="card ref"><h3>Magnetic encoders</h3><p>Compare interface, resolution, accuracy, magnet alignment and mechanical mounting.</p><a href="https://ams-osram.com/products/sensor-solutions/position-sensors/ams-as5600" target="_blank" rel="noopener">AS5600 ↗</a><br><a href="https://ams-osram.com/products/sensor-solutions/position-sensors/ams-as5048a" target="_blank" rel="noopener">AS5048A ↗</a><br><a href="https://ams-osram.com/products/sensor-solutions/position-sensors/ams-as5047p" target="_blank" rel="noopener">AS5047P ↗</a></div>
+ <div class="card ref"><h3>RC servo and PWM board</h3><p>MG996R product reference and PCA9685 datasheet. PCA9685 generates PWM; it does not power the servo or provide joint feedback.</p><a href="https://www.towerpro.com.tw/product/mg996r/" target="_blank" rel="noopener">TowerPro MG996R ↗</a><br><a href="https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf" target="_blank" rel="noopener">NXP PCA9685 datasheet ↗</a></div>
+ <div class="card ref"><h3>Controller</h3><p>ESP32 remains the preferred low-level controller candidate. A ROS 2 planning stack may run on a separate computer if ROS integration is required.</p><a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32/" target="_blank" rel="noopener">ESP32 official documentation ↗</a></div>
+</div>
+</section>
+
+<section>
+<h2>4. Reference-arm note: LeRobot SO-100 / SO-101</h2>
+<div class="card">
+ <span class="pill good">Useful smart-servo reference</span>
+ <p>LeRobot SO-100/SO-101 is useful as an example of a low-cost arm using Feetech serial bus servos and an accessible assembly/documentation workflow. It is a compact reference build, not a direct specification for our arm and not evidence that the same actuators will meet our payload target.</p>
+ <ul>
+  <li>Use it to study smart-servo integration, serial-bus wiring, assembly and calibration workflow.</li>
+  <li>Check the exact SO-100 versus SO-101 revision and actuator variants.</li>
+  <li>Do not transfer its payload, joint torque or gear-ratio assumptions to our design without verifying the exact build and source.</li>
+ </ul>
+ <a href="https://huggingface.co/docs/lerobot/main/en/assemble_so101" target="_blank" rel="noopener">SO-101 assembly documentation ↗</a><br>
+ <a href="https://github.com/TheRobotStudio/SO-ARM100" target="_blank" rel="noopener">SO-ARM100 GitHub ↗</a><br>
+ <a href="https://wiki.seeedstudio.com/lerobot_so100m_new/" target="_blank" rel="noopener">Seeed Studio build guide ↗</a>
+</div>
+</section>
+
+<section>
+<h2>5. Joint-level torque planning</h2>
+<p class="section-note">No final torque numbers have been established. Use this table as the calculation checklist; do not size motors from guessed values.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Joint</th><th>Main load contributors</th><th>Key sizing concern</th><th>Required inputs</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td><b>J1 — Base yaw</b></td><td>Entire arm, payload, rotational acceleration and bearing friction.</td><td>Rotational inertia and acceleration; not simply the arm's weight multiplied by reach.</td><td>Arm mass distribution, base bearing, angular acceleration, friction.</td><td><span class="pill warn">TBD</span></td></tr>
+<tr><td><b>J2 — Shoulder</b></td><td>All links beyond shoulder plus payload and gripper.</td><td>Usually a high gravity-torque joint due to long moment arm.</td><td>Link lengths, individual masses, centers of mass, payload, posture.</td><td><span class="pill warn">TBD</span></td></tr>
+<tr><td><b>J3 — Elbow</b></td><td>Forearm, wrist, gripper and payload.</td><td>Torque changes significantly with arm pose and payload distance.</td><td>Forearm/wrist masses, COM distances, payload, acceleration.</td><td><span class="pill warn">TBD</span></td></tr>
+<tr><td><b>J4 — Wrist pitch</b></td><td>Tool, gripper and payload at the wrist.</td><td>Tool orientation and payload offset.</td><td>Tool mass, payload, offset from wrist axis.</td><td><span class="pill warn">TBD</span></td></tr>
+<tr><td><b>J5 — Wrist roll</b></td><td>Rotational inertia of tool and payload about roll axis.</td><td>Often inertia and cable routing dominate; gravity torque depends on axis orientation.</td><td>Tool/payload inertia, axis alignment, acceleration.</td><td><span class="pill warn">TBD</span></td></tr>
+<tr><td><b>Gripper</b></td><td>Finger mechanism, object contact and friction.</td><td>Grip force and jaw geometry, not arm-joint torque alone.</td><td>Object mass/material, friction, jaw length, linkage ratio.</td><td><span class="pill warn">TBD</span></td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout"><b>Minimum data needed before motor selection:</b> CAD link lengths, link masses, center-of-mass locations, intended payload, gripper mass, target speed, acceleration, duty cycle and expected arm poses. Then calculate gravity torque, dynamic torque, gearbox ratio, efficiency and thermal margin per joint.</div>
+</section>
+
+<section>
+<h2>6. Main implementation risks</h2>
+<div class="grid2">
+ <div class="card"><h3>Mechanical</h3><ul><li>Shoulder/elbow torque underestimated.</li><li>Printed parts flex or creep under sustained load.</li><li>Gearbox backlash affects positioning.</li><li>Joint bearings and shafts are undersized.</li></ul></div>
+ <div class="card"><h3>Electrical</h3><ul><li>Servo/stepper peak current causes voltage dips.</li><li>Power supply and wiring are undersized.</li><li>Motor heat exceeds safe operating limits.</li><li>Encoder magnet alignment or wiring noise causes bad readings.</li></ul></div>
+ <div class="card"><h3>Control and software</h3><ul><li>ROS joint names/axes do not match hardware.</li><li>Simulation limits differ from real mechanical limits.</li><li>Trajectory commands exceed motor speed/torque.</li><li>Feedback latency and calibration errors accumulate.</li></ul></div>
+ <div class="card"><h3>Safety</h3><ul><li>Unexpected startup motion.</li><li>Arm drops when power is removed.</li><li>Pinch points at joints and gripper.</li><li>No hard stops, current limits or emergency stop.</li></ul></div>
+</div>
+</section>
+
+<section>
+<h2>7. Recommended next decisions</h2>
+<div class="card">
+ <ol>
+  <li>Freeze a first CAD envelope: base footprint, link lengths, approximate link materials and gripper arrangement.</li>
+  <li>Set a realistic payload target and maximum reach.</li>
+  <li>Export link masses and centers of mass from CAD.</li>
+  <li>Calculate J1–J5 torque across worst-case poses, including acceleration and gearbox efficiency.</li>
+  <li>Compare candidate actuators using continuous torque at operating speed, peak torque, thermal rating, voltage and current—not stall/holding torque alone.</li>
+  <li>Build the URDF and validate joint axes, limits and collision geometry in RViz/Gazebo.</li>
+  <li>Bench-test one representative actuator and encoder before buying all five.</li>
+ </ol>
+ <div class="callout green"><b>Current direction:</b> Keep NEMA 17 + encoder and smart serial servos as the main architectures to evaluate. Keep MG996R only as a low-cost comparison unless the team's payload and duty-cycle requirements are very modest.</div>
+</div>
+</section>
+
+<section>
+<h2>8. ROS 2 and simulation architecture</h2>
+<div class="grid2">
+ <div class="card"><h3>Robot description</h3><p>Use URDF/Xacro, launch files and joint names for J1-J5. Exported meshes and inertials require review.</p><a href="docs/wiring-and-system-architecture.md">ROS 2 and wiring architecture ↗</a></div>
+ <div class="card"><h3>Visualization and simulation</h3><p>Joint State Publisher GUI and RViz are useful; Gazebo integration is not assumed complete. MoveIt 2 can be evaluated after the real joint limits are known.</p></div>
+ <div class="card"><h3>Low-level ESP32 interface</h3><p>Keep PWM, serial, STEP/DIR and feedback handling at the low-level layer. Send bounded targets and return measured state.</p></div>
+ <div class="card"><h3>Legacy ROS 1 reference</h3><p>The Melodic/Catkin/rosserial project provides concepts only. Rebuild it for ROS 2 rather than copying package and installation commands.</p></div>
+</div>
+</section>
+
+<section>
+<h2>9. India BOM summary and pending values</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Category</th><th>Quantity</th><th>Candidate</th><th>Price / status</th></tr></thead>
+<tbody>
+<tr><td>J1-J5 actuators</td><td>5</td><td>NEMA 17 or smart servo TBD</td><td>TBD</td></tr>
+<tr><td>Gripper actuator</td><td>1</td><td>Model TBD</td><td>TBD</td></tr>
+<tr><td>Encoders</td><td>TBD</td><td>AS5600 / AS5048A / AS5047P</td><td>TBD</td></tr>
+<tr><td>Stepper drivers</td><td>TBD</td><td>TMC2209 / TMC5160</td><td>TBD</td></tr>
+<tr><td>ESP32</td><td>1</td><td>Exact module TBD</td><td>TBD</td></tr>
+<tr><td>Power and protection</td><td>1 set</td><td>Actuator supply, logic supply, fuse and disconnect</td><td>TBD</td></tr>
+<tr><td>Mechanical and wiring</td><td>1 set</td><td>CAD-dependent materials, connectors and bearings</td><td>TBD</td></tr>
+</tbody>
+</table>
+</div>
+<p>Live Indian prices are not verified. Obtain the exact manufacturer datasheet and a current seller invoice before procurement.</p>
+<div class="callout"><b>Pending decisions:</b> CAD masses and centres of gravity; payload and reach; joint travel/speed/duty cycle; J1-J5 actuator models; encoder placement; gear ratio and efficiency; supply sizing; emergency-stop architecture; ROS 2 bridge; and current Indian sourcing.</div>
+<p><a href="docs/india-bom.md">Open India BOM documentation ↗</a></p>
+</section>
+
+<section>
+<h2>10. Detailed repository documentation</h2>
+<div class="grid3">
+ <div class="card"><a href="docs/architecture-comparison.md">Architecture comparison</a><p>Architecture trade-offs and provisional recommendation.</p></div>
+ <div class="card"><a href="docs/actuators-and-encoders.md">Actuators and encoders</a><p>Candidate actuator and feedback details.</p></div>
+ <div class="card"><a href="docs/drivers-and-electronics.md">Drivers and electronics</a><p>ESP32, drivers, power and protection.</p></div>
+ <div class="card"><a href="docs/torque-and-power-sizing.md">Torque and power sizing</a><p>Joint calculation worksheet and TBD values.</p></div>
+ <div class="card"><a href="docs/wiring-and-system-architecture.md">Wiring and system architecture</a><p>Low-level and ROS 2 architecture separation.</p></div>
+ <div class="card"><a href="docs/validation-and-safety.md">Validation and safety</a><p>Bench-test progression and safety checks.</p></div>
+ <div class="card"><a href="references/sources.md">Sources</a><p>Manufacturers and project references.</p></div>
+ <div class="card"><a href="references/5dof-arm-references.md">5-DOF arm references</a><p>Larger arm and ROS reference projects.</p></div>
+ <div class="card"><a href="README.md">Project README</a><p>Project overview and documentation index.</p></div>
+</div>
+</section>
+
+<footer>
+ <p><b>Research status:</b> This dashboard separates source-confirmed repository features from engineering recommendations and unverified design values. Product specifications must be checked against the exact purchased model and revision before BOM approval.</p>
+ <p>Updated with the three user-provided references. This is a research/decision dashboard, not a validated actuator-sizing report.</p>
+</footer>
+</div>
+</body>
+</html>
